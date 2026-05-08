@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+backend/node_modules/
+frontend/node_modules/
+
+# Environment variables
+.env
+backend/.env
+frontend/.env
+
+# Build outputs
+dist/
+frontend/dist/
+
+# Logs
+logs/
+backend/logs/
+*.log
+backend/*.txt
+
+# OS metadata
+.DS_Store
+Thumbs.db
+
+# Media/Uploads (Optional: keep or ignore depending on user preference, but usually ignored in repo)
+backend/uploads/*
+!backend/uploads/.gitkeep

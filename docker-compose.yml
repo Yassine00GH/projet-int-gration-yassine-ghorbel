@@ -1,0 +1,77 @@
+version: "3.8"
+
+services:
+  # ============================================================
+  # MySQL Database
+  # ============================================================
+  postgres:
+    image: postgres:15
+    container_name: artisanat-db
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: root123
+      POSTGRES_DB: artisanat_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/schema_pg.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - artisanat-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d artisanat_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ============================================================
+  # Backend API (Node.js / Express)
+  # ============================================================
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: artisanat-api
+    restart: always
+    environment:
+      PORT: 3000
+      NODE_ENV: production
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: root123
+      DB_NAME: artisanat_db
+      JWT_SECRET: artisanat_jwt_secret_key_2026_ultra_secure
+      JWT_EXPIRES_IN: 24h
+      CORS_ORIGIN: http://localhost:5173
+    ports:
+      - "3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - artisanat-network
+
+  # ============================================================
+  # Frontend (React / Vite)
+  # ============================================================
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: artisanat-frontend
+    restart: always
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+    networks:
+      - artisanat-network
+
+volumes:
+  postgres_data:
+
+networks:
+  artisanat-network:
+    driver: bridge
